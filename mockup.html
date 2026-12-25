@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Exam check-in (mock-up)</title>
+<link rel="stylesheet" href="app.css">
+<style>
+  .banner { padding: 6px 14px; background: var(--warn-bg); color: var(--warn); font-size: 13px; }
+  .switch { display: flex; gap: 4px; padding: 10px 14px; align-items: center; flex-wrap: wrap; }
+  .switch .sp { flex: 1; }
+  .seg { display: inline-flex; border: 1px solid var(--strong); border-radius: 6px; overflow: hidden; background: var(--raised); }
+  .seg button { border: 0; background: none; font: inherit; color: var(--text); min-height: 44px; padding: 6px 14px; cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--border); }
+  .seg button[aria-pressed=true] { background: var(--accent); color: #fff; }
+
+  /* Phone */
+  .phone { width: 390px; height: 760px; margin: 8px auto 40px; border: 1px solid var(--strong); border-radius: 28px; overflow: hidden; background: var(--bg); display: flex; flex-direction: column; position: relative; }
+  .phone header { padding: 12px 16px 8px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .phone header b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .count { font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .screen { flex: 1; overflow: auto; padding: 0 16px 16px; }
+  .tabs { display: flex; border-top: 1px solid var(--border); background: var(--raised); padding-bottom: env(safe-area-inset-bottom); }
+  .tabs button { flex: 1; min-height: 52px; border: 0; background: none; font: inherit; color: var(--muted); cursor: pointer; }
+  .tabs button[aria-pressed=true] { color: var(--accent); font-weight: 600; box-shadow: inset 0 2px var(--accent); }
+  .cam { height: 270px; display: grid; place-items: center; color: #dfe2ea; text-align: center; padding: 0 50px; }
+  .sim { margin-top: 14px; padding: 10px 12px; border: 1px dashed var(--strong); border-radius: 10px; }
+  .sim .row > .btn { flex: 1 1 45%; font-size: 14px; }
+  .result { position: absolute; inset: auto 0 0; background: var(--raised); border-top: 1px solid var(--strong); padding: 0 16px calc(18px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 24px rgba(27,30,39,.18); max-height: 88%; overflow: auto; }
+  .result .state { margin: 0 -16px 14px; padding: 12px 16px; font-weight: 600; }
+  .result .state.danger { background: var(--danger-bg); color: var(--danger); }
+  .result .name { font-size: 30px; line-height: 1.15; font-weight: 700; overflow-wrap: anywhere; }
+  .result .id { font-size: 18px; color: var(--muted); margin-top: 4px; }
+  .seatbig { font-size: 46px; font-weight: 700; line-height: 1.1; margin: 10px 0 0; }
+  .pick { display: block; width: 100%; text-align: left; margin: 8px 0; }
+  .list { list-style: none; margin: 0; padding: 0; }
+  .list li { display: flex; align-items: center; gap: 12px; min-height: 54px; border-bottom: 1px solid var(--border); }
+  .list .who { flex: 1; min-width: 0; }
+  .list input { width: 26px; height: 26px; accent-color: var(--ok); }
+  .list label { display: flex; flex: 1; gap: 12px; align-items: center; min-width: 0; padding: 6px 0; cursor: pointer; }
+  .toast { position: absolute; left: 16px; right: 16px; bottom: 66px; padding: 10px 12px; border-radius: 6px; background: var(--text); color: #fff; display: flex; justify-content: space-between; align-items: center; }
+  .toast button { border: 0; background: none; color: #fff; font: inherit; font-weight: 600; text-decoration: underline; min-height: 32px; cursor: pointer; }
+  @media (max-width: 700px) {
+    body { display: flex; flex-direction: column; height: 100dvh; }
+    main { flex: 1; min-height: 0; overflow: auto; }
+    .switch { padding: 6px 14px; }
+    .switch label { font-size: 0; }
+    .switch select { font-size: 16px; }
+    .phone { width: 100%; height: 100%; margin: 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; }
+  }
+
+  /* Mac */
+  .mac { max-width: 1180px; margin: 0 auto; padding: 0 20px 60px; }
+  .cols { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 28px; align-items: start; }
+  .mac section { padding: 16px 0; border-top: 1px solid var(--border); }
+  .mac .btn { min-height: 34px; padding: 4px 12px; }
+  .mac label.opt { display: flex; gap: 8px; margin: 8px 0; }
+  .mac label.opt input { margin-top: 5px; }
+  textarea.plan { width: 100%; height: 190px; font: 15px/1.45 ui-monospace, Menlo, monospace; letter-spacing: .08em; }
+  .drop { border: 1px dashed var(--strong); border-radius: 10px; padding: 16px; text-align: center; color: var(--muted); }
+  .room { background: var(--raised); border-radius: 10px; padding: 16px; overflow-x: auto; }
+  .front { text-align: center; color: var(--muted); font-size: 13px; border-bottom: 3px solid var(--strong); margin: 0 auto 14px; width: 50%; }
+  .seats { width: max-content; margin: 0 auto; }
+  .srow { display: flex; gap: 5px; margin-bottom: 5px; align-items: center; }
+  .srow.gap { height: 16px; }
+  .srow .lab { width: 24px; color: var(--muted); font-weight: 600; }
+  .seat { width: 82px; height: 48px; border: 1px solid var(--border); border-radius: 6px; background: var(--sunken); color: var(--muted); font: 12px/1.2 inherit; font-family: inherit; font-size: 12px; padding: 2px 4px; overflow: hidden; cursor: pointer; }
+  .seat span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .seat.taken { background: var(--ok-bg); border-color: var(--ok); color: var(--text); }
+  .seat.expected { background: var(--raised); border-color: var(--strong); color: var(--text); }
+  .seat.spare { border-style: dashed; border-color: var(--strong); }
+  .seat.unused { opacity: .4; cursor: default; }
+  .seat.conflict { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+  .seat.sel { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .aisle { width: 26px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th { text-align: left; background: var(--sunken); position: sticky; top: 0; padding: 0; }
+  th button { border: 0; background: none; font: inherit; font-weight: 600; padding: 6px 8px; cursor: pointer; color: inherit; }
+  td { padding: 5px 8px; border-bottom: 1px solid var(--border); }
+  tbody tr { cursor: pointer; } tbody tr.sel { background: var(--accent-bg); }
+  @media (max-width: 860px) { .cols { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="banner">Mock-up, made-up students. Nothing is saved.</div>
+<div class="switch">
+  <div class="seg" id="device"></div>
+  <span class="sp"></span>
+  <label class="muted">Seating in this demo
+    <select id="mode">
+      <option value="slips">Shuffled slips</option>
+      <option value="assigned">Assigned beforehand</option>
+      <option value="none">No seats</option>
+    </select>
+  </label>
+</div>
+<main id="app"></main>
+
+<script src="js/plan.js"></script>
+<script>
+'use strict';
+// ---------- Demo data ----------
+const FIRST = ['Lena','Noah','Mia','Jörg','Zoé','Elif','Luca','Anna','Matteo','Sofia','Tim','Aisha','Jonas','Nina','David','Chiara','Milan','Sara','Felix','Yuki','Laura','Omar','Julia','Leon'];
+const LAST = ['Meier','Keller','Rossi','Müller-Zürcher','Lefèvre','Yılmaz','Bianchi','Schmid','Ferrari','Novak','Huber','Khan','Weber','Baumann','Frei','Conti','Petrović','Graf','Brunner','Tanaka','Moser','Haddad','Roth','Vogel'];
+const PLAN = 'A ooo_ooo\nB ooo_ooo\nC ooo_ooo\n\nD ooo_ooo\nE oxo_oxo\nF ss';
+const students = FIRST.map((first, i) => ({ first, last: LAST[i], id: String(21700100 + i * 1379), in: false, seat: '', by: '', note: '' }));
+const app = document.getElementById('app');
+let plan = EC.plan.parse(PLAN), planText = PLAN;
+const ui = { device: innerWidth < 700 ? 'phone' : 'phone', tab: 'scan', mac: 'prepare', mode: 'slips', scanMode: 'code', sheet: null, sort: 'last', filter: 'all', q: '', toast: null, sel: '', tsort: ['last', 1] };
+// Stable, shuffled seats for "assigned beforehand".
+const order = plan.seats.map((s, i) => [((i * 7919) % 101), s]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+students.forEach((s, i) => { s.assigned = order[i] || ''; });
+students.slice(0, 9).forEach((s, i) => { s.in = true; s.seat = order[i]; s.by = i % 3 ? 'Door A' : 'Door B'; });
+
+// ---------- Helpers ----------
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fold = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/ı/g, 'i').toLowerCase();
+const nameOf = (s) => (ui.sort === 'first' ? `${s.first} ${s.last}` : `${s.last}, ${s.first}`);
+const cmp = (k) => (a, b) => String(a[k]).localeCompare(String(b[k]), 'de');
+const fmtId = (id) => id.replace(/^(\d\d)(\d{3})(\d{3})$/, '$1-$2-$3');
+const seg = (name, value, opts) => `<div class="seg">${opts.map(([v, t]) => `<button data-set="${name}" data-v="${v}" aria-pressed="${v === value}">${t}</button>`).join('')}</div>`;
+const nextFree = () => order.find((x) => !students.some((s) => s.seat === x));
+const waiting = () => students.find((s) => !s.in);
+
+function checkIn(s, seat = '') {
+  Object.assign(s, { in: true, seat, by: 'Door A' });
+  ui.sheet = null;
+  ui.toast = { text: `${s.first} ${s.last} checked in${seat ? ' · ' + seat : ''}`, s };
+}
+
+// ---------- Phone ----------
+function phone() {
+  const n = students.filter((s) => s.in).length;
+  const screens = { scan: scanScreen, list: listScreen, exam: examScreen };
+  return `<div class="phone">
+    <header><b>Demo exam</b><span class="count">${n} of ${students.length} in</span></header>
+    <div class="screen">${screens[ui.tab]()}</div>
+    ${ui.toast ? `<div class="toast" role="status"><span>${esc(ui.toast.text)}</span><button data-do="undo">Undo</button></div>` : ''}
+    <nav class="tabs">${[['scan', 'Scan'], ['list', 'Students'], ['exam', 'Exam']].map(([v, t]) => `<button data-set="tab" data-v="${v}" aria-pressed="${v === ui.tab}">${t}</button>`).join('')}</nav>
+    ${ui.sheet ? sheet() : ''}
+  </div>`;
+}
+
+function scanScreen() {
+  const code = ui.scanMode === 'code';
+  return `${seg('scanMode', ui.scanMode, [['code', 'Barcode or QR'], ['photo', 'Photo of card']])}
+    <div class="cam" style="margin-top:10px"><div class="frame"></div>${code ? 'Hold the back of the card, or the app’s code, in the frame' : 'Hold the front of the card in the frame'}</div>
+    ${code ? '' : '<div class="row"><button class="btn primary" data-do="ocr">Take photo</button></div>'}
+    <div class="sim"><span class="muted">Try what happens when you scan…</span>
+      <div class="row"><button class="btn" data-do="known">a student on the roster</button><button class="btn" data-do="again">someone already in</button>
+      <button class="btn" data-do="unknown">someone not on the roster</button><button class="btn" data-do="ocr">a photo of a card</button></div></div>`;
+}
+
+function sheet() {
+  const { type, s } = ui.sheet;
+  const who = s ? `<div class="name">${esc(s.first)} ${esc(s.last)}</div><div class="id mono">${fmtId(s.id)}</div>` : '';
+  const cancel = '<button class="btn" data-do="close">Cancel</button>';
+  const body = {
+    found: () => `<div class="state ok">On the roster</div>${who}` + (
+      ui.mode === 'slips'
+        ? `<p><b>Compare the face, then scan a seat slip.</b></p>
+           <div class="cam" style="height:120px"><div class="frame"></div>Seat slip</div>
+           <div class="sim"><span class="muted">Try scanning…</span><div class="row"><button class="btn" data-do="slip">a free slip (${nextFree() || '–'})</button><button class="btn" data-do="sliptaken">a slip already used</button></div></div>
+           <div class="row"><button class="btn" data-do="noseat">Check in without seat</button>${cancel}</div>`
+        : `${ui.mode === 'assigned' ? `<div class="seatbig">${s.assigned}</div><p class="muted">Seat</p>` : ''}
+           <div class="row"><button class="btn primary" data-do="confirm">Check in</button>${cancel}</div>`),
+    again: () => `<div class="state warn">Already checked in at 08:42, ${esc(s.by)}</div>${who}${s.seat && ui.mode !== 'none' ? `<div class="seatbig">${s.seat}</div>` : ''}
+      <div class="row"><button class="btn danger" data-do="uncheck">Undo check-in</button><button class="btn primary" data-do="close">OK</button></div>`,
+    taken: () => `<div class="state danger">Slip ${ui.sheet.seat} is already used by ${esc(ui.sheet.other)}</div>${who}
+      <div class="row"><button class="btn primary" data-do="retry">Scan another slip</button>${cancel}</div>`,
+    unknown: () => `<div class="state danger">Not on the roster</div><div class="name mono">${fmtId(ui.sheet.id)}</div>
+      <p class="muted">Check the number, or search by name in Students. You can also add this person.</p>
+      <label class="field">First name<input type="text" id="nf"></label><label class="field">Last name<input type="text" id="nl"></label>
+      <label class="field">Note<input type="text" id="nn" placeholder="e.g. registration unclear"></label>
+      ${ui.mode === 'assigned' ? `<label class="field">Spare seat<select id="ns">${plan.spares.map((x) => `<option>${x}</option>`).join('')}</select></label>` : ''}
+      <div class="row"><button class="btn primary" data-do="add">Add and check in</button>${cancel}</div>`,
+    ocr: () => `<div class="state warn">Which student is it?</div><p class="muted">Read from the card: “Jorg Muller-Zurcher”</p>
+      ${ui.sheet.options.map((o, i) => `<button class="btn pick" data-pick="${students.indexOf(o)}"><b>${esc(o.first)} ${esc(o.last)}</b><br><span class="muted mono">${fmtId(o.id)}</span> ${i ? '' : '<span class="chip ok">best match</span>'}</button>`).join('')}
+      <div class="row"><button class="btn" data-do="unknown">None of these</button>${cancel}</div>`,
+  };
+  return `<div class="result" role="dialog" aria-label="Scan result">${body[type]()}</div>`;
+}
+
+function listScreen() {
+  const q = fold(ui.q), qd = ui.q.replace(/\D/g, '');
+  const rows = students
+    .filter((s) => (ui.filter === 'all' || (ui.filter === 'in') === s.in) && (!q || fold(`${s.first} ${s.last} ${s.first}`).includes(q) || (qd && s.id.includes(qd))))
+    .sort(cmp(ui.sort));
+  return `<input type="search" id="q" placeholder="Name or number" aria-label="Search students" value="${esc(ui.q)}" style="width:100%">
+    <div class="row">${seg('sort', ui.sort, [['last', 'Last name'], ['first', 'First name']])}</div>
+    <div class="row">${seg('filter', ui.filter, [['all', 'All'], ['out', 'Missing'], ['in', 'In']])}</div>
+    <ul class="list">${rows.map((s) => `<li><label><input type="checkbox" data-check="${students.indexOf(s)}" ${s.in ? 'checked' : ''}>
+      <span class="who">${esc(nameOf(s))}<br><span class="muted mono">${fmtId(s.id)}</span>${s.note ? ` <span class="chip warn">${esc(s.note)}</span>` : ''}</span>
+      ${ui.mode !== 'none' ? `<b>${s.in ? s.seat : ui.mode === 'assigned' ? `<span class="muted">${s.assigned}</span>` : ''}</b>` : ''}</label></li>`).join('') || '<li class="muted">No student matches.</li>'}</ul>
+    <button class="btn link" data-do="unknown">Add someone not on the roster</button>`;
+}
+
+function examScreen() {
+  const label = { slips: 'Shuffled slips', assigned: 'Assigned beforehand', none: 'No seats' }[ui.mode];
+  return `<h2>Demo exam</h2><p class="muted">${students.length} students · ${label}</p>
+    <label class="field">Name of this phone<input type="text" value="Door A"></label>
+    <div class="row"><button class="btn primary">Export check-ins</button></div>
+    <p class="muted">Last export: never. Check-ins are saved on this phone after every scan.</p>
+    <div class="row"><button class="btn">Open another exam file</button></div>
+    <div class="row"><button class="btn danger">Delete exam data from this phone</button></div>`;
+}
+
+// ---------- Mac ----------
+function mac() {
+  return `<div class="mac"><div class="row">${seg('mac', ui.mac, [['prepare', 'Prepare exam'], ['results', 'Results']])}</div>${ui.mac === 'prepare' ? prepare() : results()}</div>`;
+}
+
+const opt = (v, t, d) => `<label class="opt"><input type="radio" name="m" data-mode="${v}" ${ui.mode === v ? 'checked' : ''}><span>${t}<br><span class="muted">${d}</span></span></label>`;
+
+function prepare() {
+  const free = plan.seats.length - students.length;
+  return `<div class="cols"><div>
+    <section><h2>Exam</h2><label class="field">Name<input type="text" value="Demo exam"></label></section>
+    <section><h2>Roster</h2><div class="drop">Drop a CSV file here, or <button class="btn">Choose file…</button></div>
+      <p><b>students.csv</b> · ${students.length} students</p>
+      <div class="row">${['Student number|registration', 'Last name|name (before comma)', 'First name|name (after comma)'].map((x) => { const [a, b] = x.split('|'); return `<label class="field" style="flex:1 1 100px;margin:0">${a}<select><option>${b}</option></select></label>`; }).join('')}</div></section>
+    <section><h2>Seating</h2>
+      ${opt('none', 'No seats', 'Only check who is there.')}
+      ${opt('slips', 'Shuffled slips', 'Print slips, shuffle them, scan one per student.')}
+      ${opt('assigned', 'Assigned beforehand', 'Seats are drawn now. The phone shows the seat at check-in.')}</section>
+    ${ui.mode === 'none' ? '' : `<section><h2>Floor plan</h2><textarea class="plan" id="plan" spellcheck="false" aria-label="Floor plan">${esc(planText)}</textarea>
+      <p class="muted"><span class="mono">o</span> seat, <span class="mono">s</span> spare, <span class="mono">x</span> not used, <span class="mono">_</span> aisle. Empty line: gap.</p></section>`}
+    <section><div class="row"><button class="btn primary">Save exam file for the phones</button>${ui.mode === 'slips' ? '<button class="btn">Print seat slips</button>' : ''}${ui.mode === 'assigned' ? '<button class="btn">Draw seats again</button><button class="btn">Print seat list</button>' : ''}</div></section>
+  </div><div id="right">${ui.mode === 'none' ? '<section><p class="muted">This exam has no floor plan.</p></section>' : planStatus(free) + room(ui.mode === 'assigned' ? 'assigned' : 'empty')}</div></div>`;
+}
+
+const planStatus = (free) => (plan.errors.length
+  ? `<p class="status danger">${plan.errors.map(esc).join('<br>')}</p>`
+  : `<p class="status ${free < 0 ? 'warn' : ''}">${plan.seats.length} seats and ${plan.spares.length} spare for ${students.length} students. ${free < 0 ? `${-free} seats are missing.` : `${free} stay free.`}</p>`);
+
+function room(kind) {
+  const at = {};
+  if (kind === 'assigned') students.forEach((s) => { if (s.assigned) at[s.assigned] = s; });
+  if (kind === 'results') students.forEach((s) => { if (s.in && s.seat) at[s.seat] = s; });
+  const cell = (c) => {
+    if (c.kind === 'aisle') return '<span class="aisle"></span>';
+    const s = at[c.id];
+    const cls = [c.kind, s && (kind === 'results' ? 'taken' : 'expected'), kind === 'results' && c.id === order[2] && s && 'conflict', c.id === ui.sel && 'sel'].filter(Boolean).join(' ');
+    return `<button class="seat ${cls}" data-seat="${c.id}" ${c.kind === 'unused' ? 'disabled' : ''} title="${s ? esc(`${s.first} ${s.last}`) : c.kind}"><b>${c.id}</b>${s ? `<span>${esc(s.last)}</span><span>${esc(s.first)}</span>` : ''}</button>`;
+  };
+  return `<div class="room"><div class="front">Front</div><div class="seats">${plan.rows.map((r) => (r.gap ? '<div class="srow gap"></div>' : `<div class="srow"><span class="lab">${r.label}</span>${r.cells.map(cell).join('')}</div>`)).join('')}</div></div>`;
+}
+
+function results() {
+  const n = students.filter((s) => s.in).length, [k, dir] = ui.tsort;
+  const heads = [['last', 'Last name'], ['first', 'First name'], ['id', 'Number'], ['seat', 'Seat'], ['by', 'Phone']].filter(([h]) => h !== 'seat' || ui.mode !== 'none');
+  const rows = [...students].sort((a, b) => dir * cmp(k)(a, b));
+  const clash = students.find((s) => s.in && s.seat === order[2]);
+  return `<section><div class="row" style="align-items:center"><div class="drop" style="flex:2">Drop the files from all phones here</div>
+      <div style="flex:3"><b>${n} of ${students.length} present</b> <span class="muted">from Door A (6), Door B (3)</span></div><button class="btn" style="flex:0 auto">Export CSV</button></div>
+      ${ui.mode === 'none' || !clash ? '' : `<p class="status danger">Seat ${clash.seat} was given out twice: ${esc(clash.first)} ${esc(clash.last)} (Door A) and Tim Huber (Door B). <button class="btn">Decide…</button></p>`}</section>
+    ${ui.mode === 'none' ? '' : room('results')}
+    <section><table><thead><tr>${heads.map(([h, t]) => `<th><button data-tsort="${h}">${t} ${h === k ? (dir > 0 ? '▲' : '▼') : '↕'}</button></th>`).join('')}</tr></thead>
+    <tbody>${rows.map((s) => `<tr data-row="${s.in ? s.seat : ''}" class="${s.in && s.seat && s.seat === ui.sel ? 'sel' : ''}">${heads.map(([h]) => `<td class="${h === 'id' ? 'mono' : ''}">${h === 'by' && !s.in ? '<span class="chip warn">missing</span>' : esc(h === 'id' ? fmtId(s.id) : s[h])}</td>`).join('')}</tr>`).join('')}</tbody></table></section>`;
+}
+
+// ---------- Actions ----------
+const acts = {
+  known() { const s = waiting(); if (s) ui.sheet = { type: 'found', s }; },
+  again() { const s = students.find((x) => x.in); if (s) ui.sheet = { type: 'again', s }; },
+  unknown() { ui.sheet = { type: 'unknown', id: '20987654' }; },
+  ocr() { const o = students[3]; ui.sheet = { type: 'ocr', options: [o, students[20], students[0]] }; },
+  close() { ui.sheet = null; },
+  confirm() { const { s } = ui.sheet; checkIn(s, ui.mode === 'assigned' ? s.assigned : ''); },
+  slip() { checkIn(ui.sheet.s, nextFree()); },
+  noseat() { checkIn(ui.sheet.s); },
+  sliptaken() { const o = students.find((x) => x.in && x.seat); if (o) ui.sheet = { type: 'taken', s: ui.sheet.s, seat: o.seat, other: `${o.first} ${o.last}` }; },
+  retry() { ui.sheet = { type: 'found', s: ui.sheet.s }; },
+  uncheck() { Object.assign(ui.sheet.s, { in: false, seat: '', by: '' }); ui.sheet = null; },
+  undo() { Object.assign(ui.toast.s, { in: false, seat: '', by: '' }); ui.toast = null; },
+  add() {
+    const v = (id) => document.getElementById(id)?.value.trim() || '';
+    const s = { first: v('nf') || 'New', last: v('nl') || 'Person', id: ui.sheet.id, note: v('nn') || 'not on roster', assigned: v('ns') };
+    students.push(s);
+    if (ui.mode === 'slips') ui.sheet = { type: 'found', s }; else checkIn(s, s.assigned);
+  },
+};
+
+function render() {
+  const y = document.querySelector('.screen')?.scrollTop || 0;
+  document.getElementById('device').outerHTML = seg('device', ui.device, [['phone', 'iPhone'], ['mac', 'Mac']]).replace('class="seg"', 'class="seg" id="device"');
+  document.getElementById('mode').value = ui.mode;
+  app.innerHTML = ui.device === 'phone' ? phone() : mac();
+  const sc = document.querySelector('.screen'); if (sc) sc.scrollTop = y;
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-set],[data-do],[data-pick],[data-seat],[data-tsort],[data-row]');
+  if (!b) return;
+  const d = b.dataset;
+  if (d.set) { ui[d.set] = d.v; if (d.set === 'tab') ui.toast = null; }
+  else if (d.do) { if (d.do !== 'undo') ui.toast = null; acts[d.do](); }
+  else if (d.pick) { const s = students[d.pick]; ui.sheet = { type: s.in ? 'again' : 'found', s }; }
+  else if (d.seat) ui.sel = ui.sel === d.seat ? '' : d.seat;
+  else if (d.tsort) ui.tsort = [d.tsort, ui.tsort[0] === d.tsort ? -ui.tsort[1] : 1];
+  else if ('row' in d) ui.sel = d.row;
+  render();
+});
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.id === 'mode') ui.mode = t.value;
+  else if (t.dataset.mode) ui.mode = t.dataset.mode;
+  else if (t.dataset.check) {
+    const s = students[t.dataset.check];
+    ui.toast = null;
+    ui.sheet = { type: s.in ? 'again' : 'found', s };
+  } else return;
+  render();
+});
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'q') {
+    ui.q = e.target.value; const p = e.target.selectionStart; render();
+    const q = document.getElementById('q'); q.focus(); q.setSelectionRange(p, p);
+  } else if (e.target.id === 'plan') {
+    planText = e.target.value; plan = EC.plan.parse(planText);
+    document.getElementById('right').innerHTML = planStatus(plan.seats.length - students.length) + room(ui.mode === 'assigned' ? 'assigned' : 'empty');
+  }
+});
+render();
+</script>
+</body>
+</html>
