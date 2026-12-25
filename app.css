@@ -1,0 +1,47 @@
+/* Tokens shared with the other teaching tools (vault note "Electron app UI style"). */
+:root {
+  --bg: #f6f7fa; --raised: #fff; --sunken: #f1f2f6;
+  --text: #1b1e27; --muted: #565f70; --faint: #8991a1;
+  --border: #dfe2ea; --strong: #b9c1d1;
+  --accent: #3a5a8c; --accent-bg: #e6edf7;
+  --ok: #2f6e63; --ok-bg: #e3f0ec;
+  --warn: #a15a1f; --warn-bg: #f6ead9;
+  --danger: #a1352f; --danger-bg: #f8e3e1;
+  --shadow: 0 1px 2px rgba(27,30,39,.07);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-text-size-adjust: 100%; }
+h1 { font-size: 22px; line-height: 1.25; margin: 4px 0; }
+h2 { font-size: 17px; margin: 0 0 8px; }
+p { margin: 6px 0; }
+.muted { color: var(--muted); font-size: 13px; }
+.mono { font-family: ui-monospace, Menlo, monospace; }
+
+.btn { min-height: 44px; padding: 8px 14px; border: 1px solid var(--strong); border-radius: 6px; background: var(--raised); color: var(--text); font: inherit; cursor: pointer; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.danger { color: var(--danger); border-color: var(--danger); }
+.btn.link { border: 0; background: none; color: var(--accent); padding: 8px 4px; }
+.btn:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.row { display: flex; gap: 8px; margin: 10px 0; flex-wrap: wrap; }
+.row > .btn { flex: 1; }
+.field { display: block; margin: 10px 0; font-size: 13px; color: var(--muted); }
+/* 16px stops iOS from zooming in on focus */
+input, select, textarea { font-family: inherit; font-size: 16px; line-height: 1.4; color: var(--text); }
+.field input, .field select, .field textarea { display: block; width: 100%; margin-top: 4px; }
+input[type=text], input[type=search], select, textarea { padding: 9px 10px; border: 1px solid var(--strong); border-radius: 6px; background: var(--raised); }
+
+select { appearance: none; -webkit-appearance: none; padding-right: 30px; background: var(--raised) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23565f70' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 10px center; text-overflow: ellipsis; }
+
+.status { padding: 10px 12px; border-radius: 6px; background: var(--sunken); }
+.ok { background: var(--ok-bg); color: var(--ok); }
+.warn { background: var(--warn-bg); color: var(--warn); }
+.danger.status, .chip.danger { background: var(--danger-bg); color: var(--danger); }
+.chip { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; background: var(--sunken); color: var(--muted); }
+.chip.ok { background: var(--ok-bg); color: var(--ok); }
+.chip.warn { background: var(--warn-bg); color: var(--warn); }
+
+.cam { position: relative; overflow: hidden; border-radius: 10px; background: #1b1e27; }
+.cam video { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+.cam .frame { position: absolute; inset: 14% 5%; border: 2px solid rgba(255,255,255,.9); border-radius: 10px; }
