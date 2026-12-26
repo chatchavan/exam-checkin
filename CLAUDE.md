@@ -22,3 +22,6 @@ Offline web app for checking students into an exam: iPhone for scanning, Mac for
 - `node tests/update.mjs <old site folder>`: updates an installed old version to the current one, in Chromium and WebKit. Get the old one with `git archive <commit> | tar x -C <folder>`.
 - `node tests/make_sample.mjs` (after `make_cards.py`): makes the files in `sample/` with the real app, and two pictures in `images/`. Run it when the file formats, slips or Mac page change.
 - Real camera focus, the iOS share sheet and the Home Screen app can only be checked on an iPhone.
+
+## Wrap-up
+- /wrap auto: push
