@@ -75,4 +75,4 @@ You can drop your own file into the page in part 3. For the steps below, use the
 ## Clean up
 On the iPhone, tap **Exam**, then **Delete exam data from this phone**. On the computer, delete the sample files. The web page itself keeps no student data.
 
-Ready for a real exam? The [README](README.md) has the short version of all steps.
+Ready for a real exam? The [guide on GitHub](https://github.com/chatchavan/exam-checkin#readme) has the short version of all steps.
