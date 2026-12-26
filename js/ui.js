@@ -26,20 +26,68 @@ EC.ui = (() => {
     setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   }
 
-  // Offline copy of the app. A new version waits until `update` is called.
+  // ---------- App version and updates ----------
+  const VERSION = 3; // same number as in sw.js
+  const swState = { ready: false, update: null };
+
+  // Registers the offline copy. `update` is set when a new version is waiting.
   async function offline(onChange) {
-    if (!('serviceWorker' in navigator)) return onChange({ ready: false });
+    const tell = (s) => onChange(Object.assign(swState, s));
+    if (!('serviceWorker' in navigator)) return tell({});
     try {
-      const reg = await navigator.serviceWorker.register('sw.js');
-      const tell = () => onChange({ ready: !!reg.active, update: reg.waiting && reg.active ? () => {
-        navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
-        reg.waiting.postMessage('activate');
-      } : null });
-      const watch = (w) => w?.addEventListener('statechange', tell);
+      const reg = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
+      const look = () => tell({ ready: !!reg.active, update: reg.waiting && reg.active ? () => activate(reg) : null });
+      const watch = (w) => w?.addEventListener('statechange', look);
       watch(reg.installing); reg.addEventListener('updatefound', () => watch(reg.installing));
-      tell();
-    } catch { onChange({ ready: !!navigator.serviceWorker.controller }); }
+      // An app on the Home Screen is often resumed, not started, so look again then.
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+      look();
+    } catch { tell({ ready: !!navigator.serviceWorker.controller }); }
   }
 
-  return { esc, fmtId, time, seg, by, collator, fileName, matches, download, offline };
+  function activate(reg) {
+    navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
+    reg.waiting.postMessage('activate');
+  }
+
+  // Fetches the newest version and restarts the page with it. Data opened in the
+  // app is stored elsewhere and stays. `say` shows the progress.
+  async function refresh(say) {
+    say('Checking…');
+    let newest;
+    try {
+      const r = await fetch(`sw.js?check=${Date.now()}`, { cache: 'no-store' });
+      newest = r.ok && +(await r.text()).match(/const VERSION = (\d+)/)?.[1];
+    } catch { /* offline */ }
+    if (!newest) return say('No connection. Try again when you are online.');
+    if (newest <= VERSION) return say(`Version ${VERSION} is the newest version.`);
+    say(`Installing version ${newest}…`);
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      await reg.update();
+      const w = reg.installing || reg.waiting;
+      if (!w) throw new Error('nothing to install');
+      await new Promise((ok, fail) => {
+        const check = () => (w.state === 'installed' ? ok() : w.state === 'redundant' && fail(new Error('interrupted')));
+        w.addEventListener('statechange', check); check();
+        setTimeout(() => fail(new Error('too slow')), 90000);
+      });
+      activate(reg);
+    } catch (e) { say(`The update did not work (${e.message}). The app stays as it is. Try again with a better connection.`); }
+  }
+
+  // The message is kept here because the screens are redrawn during an update.
+  let message = '', busy = false;
+  const versionLine = () => `<div class="muted version">Version ${VERSION} · <button type="button" class="btn link" data-refresh ${busy ? 'disabled' : ''}>Check for updates</button><div role="status">${esc(message)}</div></div>`;
+  const say = (text) => {
+    message = text;
+    document.querySelectorAll('.version').forEach((v) => { v.querySelector('[role=status]').textContent = text; v.querySelector('button').disabled = busy; });
+  };
+  document.addEventListener('click', async (e) => {
+    if (!e.target.closest('[data-refresh]') || busy) return;
+    busy = true;
+    try { await refresh(say); } finally { busy = false; say(message); }
+  });
+
+  return { esc, fmtId, time, seg, by, collator, fileName, matches, download, offline, versionLine, VERSION };
 })();

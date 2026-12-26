@@ -251,7 +251,7 @@
   addEventListener('beforeunload', (e) => { if (draft.dirty && draft.students.length || ui.unsaved) e.preventDefault(); });
 
   $('plan').value = draft.planText;
-  show(); renderPrepare();
+  show(); renderPrepare(); $('foot').innerHTML = EC.ui.versionLine();
   // A new version reloads the page, so only while it is still empty.
   EC.ui.offline((o) => { if (!draft.dirty && !draft.students.length && !res) o.update?.(); });
 })();

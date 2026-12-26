@@ -1,6 +1,6 @@
 'use strict';
-// Keeps a complete offline copy. Raise VERSION with every published change.
-const VERSION = 2;
+// Keeps a complete offline copy. Raise VERSION here and in js/ui.js with every published change.
+const VERSION = 3;
 const PREFIX = 'exam-checkin-', CACHE = PREFIX + VERSION;
 const FILES = ['./', 'index.html', 'desk.html', 'scan-test.html', 'app.css', 'phone.css', 'desk.css', 'manifest.json', 'icon-180.png', 'icon-512.png',
   'js/ui.js', 'js/csv.js', 'js/roster.js', 'js/plan.js', 'js/room.js', 'js/checkins.js', 'js/store.js', 'js/scanner.js', 'js/chime.js', 'js/phone.js', 'js/desk.js', 'js/scan-test.js',

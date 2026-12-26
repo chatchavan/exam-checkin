@@ -80,7 +80,8 @@
       <p>Open the exam file you prepared on the Mac. It stays on this phone.</p>
       <div class="row"><button class="btn ${inTab ? '' : 'primary'}" data-do="chooseFile">Open exam file</button></div>
       <p class="muted">${offlineText()}</p>
-      <p class="muted"><a href="desk.html">Prepare an exam or view who is checked in (Mac)</a> · <a href="scan-test.html">Scanner test</a></p>`;
+      <p class="muted"><a href="desk.html">Prepare an exam or view who is checked in (Mac)</a> · <a href="scan-test.html">Scanner test</a></p>
+      ${EC.ui.versionLine()}`;
   }
   const offlineText = () => (ui.offline.ready ? 'Ready to work without internet.' : 'Preparing for use without internet. Stay online for a moment…');
 
@@ -124,7 +125,8 @@
       <div class="row"><button class="btn" data-do="chooseFile">Open another exam file</button></div>
       <div class="row"><button class="btn danger" data-do="wipe">Delete exam data from this phone</button></div>
       <p class="muted">${offlineText()}</p>
-      ${ui.offline.update ? '<div class="row"><button class="btn" data-do="update">Install the new app version</button></div>' : ''}`;
+      ${ui.offline.update ? '<div class="row"><button class="btn" data-do="update">Install the new app version</button></div>' : ''}
+      ${EC.ui.versionLine()}`;
   }
 
   // ---------- Result sheet ----------
