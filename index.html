@@ -5,7 +5,7 @@
 <!-- The browser itself blocks any connection to other servers. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex">
+<meta name="description" content="Check students into an exam with an iPhone, with or without seat assignment. Student data stays on your devices.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Check-in">
 <title>Exam check-in</title>
@@ -39,6 +39,7 @@
 <nav id="tabs" hidden></nav>
 <div id="sheet" role="dialog" aria-label="Scan result" hidden></div>
 <input type="file" id="file" accept=".json,application/json" hidden>
+<script src="js/https.js"></script>
 <script src="vendor/zxing/zxing-reader.js"></script>
 <script src="vendor/tesseract/tesseract.min.js"></script>
 <script src="js/ui.js"></script>

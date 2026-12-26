@@ -175,7 +175,9 @@
 
   // ---------- Camera ----------
   let running = false, starting = false, reading = false, cameras = [], lensNow = '', track = null;
-  let last = { text: '', t: 0 }, handled = { text: '', t: 0 };
+  let last = { text: '', t: 0 };
+  const handled = new Map(); // code -> when it was last in view
+  let lastHandled = '';
   const canvas = document.createElement('canvas');
 
   const wantsCamera = () => exam && ui.tab === 'scan' && !document.hidden && (!ui.sheet || ui.sheet.type === 'slip');
@@ -210,6 +212,8 @@
       try { for (const c of await S.readCodes(S.grab(video, $('frame'), canvas))) onRead(c.text); }
       catch (e) { status('Reading failed: ' + e.message, 'danger'); }
     }
+    // Nothing is read behind a result: a card held there meanwhile is not new afterwards.
+    if (ui.sheet && lastHandled && !wantsCamera()) handled.set(lastHandled, Date.now());
     setTimeout(loop, 60);
   }
 
@@ -219,9 +223,9 @@
     const now = Date.now();
     const twice = last.text === text && now - last.t < 1500;
     last = { text, t: now };
-    if (handled.text === text && now - handled.t < 1500) { handled.t = now; return; }
+    if (now - (handled.get(text) || 0) < 2500) { handled.set(text, now); return; }
     if (!twice || !wantsCamera()) return;
-    handled = { text, t: now };
+    handled.set(text, now); lastHandled = text;
     onCode(text);
   }
 

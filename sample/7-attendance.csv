@@ -1,0 +1,14 @@
+﻿registration,lastname,firstname,status,seat,time,phone,note
+21700106,Conti,Chiara,present,A2,08:52,Door B,
+20111222,Example,Anna,present,B1,08:50,Door A,
+21700105,Frei,David,present,B3,08:51,Door B,
+21700107,Haddad,Omar,present,C4,08:52,Door B,
+21700101,Keller,Noah,present,A4,08:51,Door A,
+21700103,Khan,Aisha,present,C1,08:51,Door B,
+19222333,Lefèvre,Zoé,present,A1,08:50,Door A,
+21700100,Meier,Lena,present,D4,08:50,Door A,
+21734105,Müller-Zürcher,Jörg,present,C3,08:50,Door A,
+21700102,Rossi,Mia,present,B2,08:51,Door B,
+22999999,Stranger,Sam,present,E1,08:51,Door A,registration unclear
+21700108,Tanaka,Yuki,missing,,,,
+21700104,Weber,Jonas,present,D1,08:51,Door B,

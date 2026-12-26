@@ -5,7 +5,7 @@
 <!-- The browser itself blocks any connection to other servers. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
+<meta name="description" content="Check students into an exam with an iPhone, with or without seat assignment. Student data stays on your devices.">
 <title>Exam check-in: prepare and checked-in</title>
 <link rel="icon" href="icon-180.png">
 <link rel="stylesheet" href="app.css">
@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="page">
-  <div class="top"><h1>Exam check-in</h1><div id="nav"></div><p class="muted">Files are opened on this Mac only. Nothing is uploaded. Student data is gone when you close the page, so save your files.</p></div>
+  <div class="top"><h1>Exam check-in</h1><div id="nav"></div><p class="muted">Files are opened on this Mac only. Nothing is uploaded. Student data is gone when you close the page, so save your files. New here? <a href="TUTORIAL.html">Try it with made-up students</a>.</p></div>
   <main id="prepare">
     <div class="cols">
       <div>
@@ -40,6 +40,7 @@
 </div>
 <div id="print"></div>
 <input type="file" id="file" hidden>
+<script src="js/https.js"></script>
 <script src="vendor/qrcode/qrcode.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/csv.js"></script>
