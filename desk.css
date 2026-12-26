@@ -1,0 +1,55 @@
+#page { max-width: 1240px; margin: 0 auto; padding: 16px 20px 60px; }
+.top { display: flex; gap: 8px 20px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+.top h1 { margin: 0; } .top p { margin: 0; }
+.btn, .seg button { min-height: 34px; padding: 4px 12px; }
+input[type=text], input[type=search], select, textarea { font-size: 15px; padding: 6px 9px; }
+select { padding-right: 28px; }
+.cols { display: grid; grid-template-columns: minmax(300px, 390px) minmax(0, 1fr); gap: 28px; align-items: start; }
+#right { position: sticky; top: 12px; }
+section { padding: 16px 0; border-top: 1px solid var(--border); }
+.columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+label.opt { display: flex; gap: 8px; margin: 8px 0; } label.opt input { margin-top: 5px; }
+textarea.plan { width: 100%; height: 210px; font: 15px/1.45 ui-monospace, Menlo, monospace; letter-spacing: .08em; white-space: pre; overflow-wrap: normal; overflow-x: auto; }
+.drop { border: 1px dashed var(--strong); border-radius: 10px; padding: 16px; text-align: center; color: var(--muted); }
+.drop.over { border-color: var(--accent); background: var(--accent-bg); }
+.bar { display: grid; grid-template-columns: minmax(280px, 2fr) 3fr; gap: 20px; align-items: center; }
+ul.plain { margin: 6px 0; padding-left: 18px; font-size: 13px; }
+.scroll { max-height: 150px; overflow: auto; }
+
+.room { background: var(--raised); border-radius: 10px; padding: 16px; overflow-x: auto; }
+.seats { width: max-content; margin: 0 auto; }
+.front { text-align: center; color: var(--muted); font-size: 13px; border-bottom: 3px solid var(--strong); margin: 0 25% 14px; }
+.srow { display: flex; gap: 5px; margin-bottom: 5px; align-items: center; } .srow.gap { height: 16px; }
+.lab { min-width: 24px; color: var(--muted); font-weight: 600; }
+.seat { width: 82px; height: 48px; border: 1px solid var(--border); border-radius: 6px; background: var(--sunken); color: var(--muted); font-family: inherit; font-size: 12px; line-height: 1.2; padding: 2px 4px; overflow: hidden; cursor: pointer; }
+.seat span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seat.spare { border-style: dashed; border-color: var(--strong); }
+.seat.unused { opacity: .4; cursor: default; }
+.seat.taken { background: var(--ok-bg); border: 1px solid var(--ok); color: var(--text); }
+.seat.expected { background: var(--raised); border: 1px solid var(--strong); color: var(--text); }
+.seat.conflict { background: var(--danger-bg); border: 1px solid var(--danger); color: var(--danger); }
+.seat.sel { background: var(--accent); border: 1px solid var(--accent); color: #fff; }
+.aisle { width: 26px; }
+
+#person { min-height: 58px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 10px 0; }
+#person b { font-size: 17px; }
+#find { width: 280px; margin-bottom: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th { text-align: left; background: var(--sunken); position: sticky; top: 0; padding: 0; }
+th button { border: 0; background: none; font: inherit; font-weight: 600; padding: 6px 8px; cursor: pointer; color: inherit; }
+td { padding: 5px 8px; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+tbody tr { cursor: pointer; } tbody tr.sel { background: var(--accent-bg); }
+fieldset { border: 0; border-top: 1px solid var(--border); margin: 8px 0; padding: 8px 0; } legend { font-weight: 600; float: left; width: 100%; } fieldset .opt { clear: both; }
+#conflicts { color: var(--text); } .bar .row > .btn { flex: 0 auto; }
+@media (max-width: 860px) { .cols, .bar { grid-template-columns: 1fr; } #right { position: static; } }
+
+#print { display: none; }
+@media print {
+  @page { size: A4 portrait; margin: 10mm; }
+  body { background: #fff; } #page { display: none; } #print { display: block; }
+  .slips { display: grid; grid-template-columns: repeat(2, 95mm); grid-auto-rows: 69mm; }
+  .slip { border: .2mm dashed #999; display: flex; align-items: center; justify-content: space-between; padding: 0 8mm; break-inside: avoid; }
+  .slip b { font-size: 62pt; line-height: 1; } .slip b.long { font-size: 38pt; }
+  .slip div { width: 38mm; height: 38mm; } .slip svg { width: 100%; height: 100%; display: block; }
+  #print table { font-size: 11pt; } #print th { background: none; position: static; padding: 1.5mm 2mm; border-bottom: .4mm solid #000; } #print td { padding: 1.5mm 2mm; } #print tr { break-inside: avoid; } #print thead { display: table-header-group; }
+}

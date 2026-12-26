@@ -2,16 +2,51 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The browser itself blocks any connection to other servers. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Check-in">
 <title>Exam check-in</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="app.css">
-<style>main { max-width: 480px; margin: 0 auto; padding: 24px 16px; } a.btn { display: block; margin: 12px 0; text-align: center; text-decoration: none; }</style>
+<link rel="stylesheet" href="phone.css">
 </head>
-<body><main>
-<h1>Exam check-in</h1>
-<p class="muted">The app is not ready yet. These two pages are for trying things out.</p>
-<a class="btn primary" href="scan-test.html">Scanner test</a>
-<a class="btn" href="mockup.html">Mock-up of the app</a>
-</main></body>
+<body>
+<header id="head" hidden><b id="title"></b><span id="count"></span></header>
+<main>
+  <section id="open" hidden></section>
+  <section id="scan" hidden>
+    <div class="cam" id="cam">
+      <video id="video" playsinline muted></video><div class="frame" id="frame"></div>
+      <p class="hint" id="hint"></p>
+      <button class="btn light" id="light" hidden aria-pressed="false">Light</button>
+    </div>
+    <div id="scanTools"></div>
+    <p class="status" id="status" role="status" hidden></p>
+  </section>
+  <section id="list" hidden>
+    <input type="search" id="q" placeholder="Name or number" aria-label="Search students" autocomplete="off" autocorrect="off">
+    <div id="listTools"></div>
+    <ul class="list" id="rows"></ul>
+    <button class="btn link" data-do="addNew">Add someone not on the roster</button>
+  </section>
+  <section id="exam" hidden></section>
+</main>
+<div id="toast" role="status" hidden></div>
+<nav id="tabs" hidden></nav>
+<div id="sheet" role="dialog" aria-label="Scan result" hidden></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<script src="vendor/zxing/zxing-reader.js"></script>
+<script src="vendor/tesseract/tesseract.min.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/roster.js"></script>
+<script src="js/plan.js"></script>
+<script src="js/checkins.js"></script>
+<script src="js/store.js"></script>
+<script src="js/scanner.js"></script>
+<script src="js/phone.js"></script>
+</body>
 </html>

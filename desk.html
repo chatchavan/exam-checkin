@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- The browser itself blocks any connection to other servers. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Exam check-in: prepare and results</title>
+<link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="desk.css">
+</head>
+<body>
+<div id="page">
+  <div class="top"><h1>Exam check-in</h1><div id="nav"></div><p class="muted">Files are opened on this Mac only. Nothing is uploaded. Student data is gone when you close the page, so save your files.</p></div>
+  <main id="prepare">
+    <div class="cols">
+      <div>
+        <section><h2>Exam</h2>
+          <label class="field">Name<input type="text" id="name" autocomplete="off"></label>
+          <button class="btn link" data-do="openExam">Open a saved exam file to change it</button></section>
+        <section><h2>Roster</h2><div class="drop" data-drop="roster">Drop a CSV file here, or <button class="btn" data-do="openRoster">Choose file…</button></div><div id="rosterInfo"></div></section>
+        <section><h2>Seating</h2><div id="modes"></div></section>
+        <section id="planBox"><h2>Floor plan</h2>
+          <textarea class="plan" id="plan" spellcheck="false" autocapitalize="off" aria-label="Floor plan"></textarea>
+          <p class="muted">One line per row, front row first: the row’s name, a space, then its places. <span class="mono">o</span> seat, <span class="mono">s</span> spare, <span class="mono">x</span> not used, <span class="mono">_</span> aisle. An empty line leaves a gap.</p></section>
+        <section id="save"></section>
+      </div>
+      <div id="right"></div>
+    </div>
+  </main>
+  <main id="results" hidden>
+    <section><div class="bar"><div class="drop" data-drop="results">Drop the files from all phones here, or <button class="btn" data-do="openResults">Choose files…</button></div><div id="summary"></div></div><div id="messages"></div></section>
+    <div id="resRoom"></div>
+    <div id="person"></div>
+    <section id="tableBox" hidden><input type="search" id="find" placeholder="Search name or number" aria-label="Search students"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></section>
+  </main>
+</div>
+<div id="print"></div>
+<input type="file" id="file" hidden>
+<script src="vendor/qrcode/qrcode.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/csv.js"></script>
+<script src="js/roster.js"></script>
+<script src="js/plan.js"></script>
+<script src="js/room.js"></script>
+<script src="js/checkins.js"></script>
+<script src="js/desk.js"></script>
+</body>
+</html>

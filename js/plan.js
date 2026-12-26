@@ -37,5 +37,29 @@ EC.plan = (() => {
   // "B5"; a label that ends in a digit needs a separator ("1-5").
   const seatId = (label, n) => (/\d$/.test(label) ? `${label}-${n}` : `${label}${n}`);
 
-  return { parse };
+  // Uniform random integer below n, from the system's random source.
+  function below(n) {
+    const limit = Math.floor(2 ** 32 / n) * n, buf = new Uint32Array(1);
+    do crypto.getRandomValues(buf); while (buf[0] >= limit);
+    return buf[0] % n;
+  }
+  function shuffle(list) {
+    const a = [...list];
+    for (let i = a.length - 1; i > 0; i--) { const j = below(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+
+  // Gives every student a random seat. Students beyond the number of seats get none.
+  function draw(students, seats) {
+    const pool = shuffle(seats), order = shuffle(students.map((_, i) => i));
+    const out = students.map(({ seat, ...s }) => s);
+    order.forEach((i, k) => { if (pool[k]) out[i].seat = pool[k]; });
+    return out;
+  }
+
+  // Seat slips carry "SEAT:B5".
+  const slipText = (id) => `SEAT:${id}`;
+  const seatFromSlip = (text) => text.match(/^SEAT:([A-Z0-9-]+)$/)?.[1] || null;
+
+  return { parse, draw, slipText, seatFromSlip };
 })();

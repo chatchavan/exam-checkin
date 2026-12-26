@@ -118,27 +118,39 @@ EC.roster = (() => {
   // ---- Exam file ----
   const FORMAT = 'exam-checkin/exam', VERSION = 1, MODES = ['none', 'slips', 'assigned'];
 
-  function createExam({ name, mode, plan = '', students }) {
+  // `key` identifies a person in the check-ins and stays the same when the
+  // roster is saved again: the number, or the name when there is no usable one.
+  function withKeys(students) {
+    const used = new Set();
+    return students.map((s) => {
+      const base = s.id || `${s.last}, ${s.first}`;
+      let key = base;
+      for (let n = 2; used.has(key); n++) key = `${base} (${n})`;
+      used.add(key);
+      return { ...s, key };
+    });
+  }
+
+  function createExam({ examId, name, mode, plan = '', students }) {
     return {
-      format: FORMAT, version: VERSION, examId: crypto.randomUUID(), created: new Date().toISOString(),
+      format: FORMAT, version: VERSION, examId: examId || crypto.randomUUID(), saved: new Date().toISOString(),
       name: name.trim(), mode, plan: mode === 'none' ? '' : plan,
-      // `key` identifies a person in the check-ins, also without a usable number.
-      students: students.map((s, i) => ({ key: `r${i + 1}`, ...s })),
+      students: withKeys(students.map(({ id, last, first, seat }) => ({ id, last, first, ...(mode === 'assigned' && seat ? { seat } : {}) }))),
     };
   }
 
   // Throws an Error with a message for the user.
-  function readExam(text) {
-    let e;
-    try { e = JSON.parse(text); } catch { throw new Error('This is not an exam file.'); }
+  function readExam(input) {
+    let e = input;
+    if (typeof input === 'string') { try { e = JSON.parse(input); } catch { throw new Error('This is not an exam file.'); } }
     if (e?.format !== FORMAT) throw new Error('This is not an exam file.');
     if (e.version > VERSION) throw new Error('This exam file comes from a newer version of the app. Reload the app while online.');
-    const ok = typeof e.examId === 'string' && typeof e.name === 'string' && typeof e.plan === 'string' && MODES.includes(e.mode)
-      && Array.isArray(e.students) && e.students.every((s) => s && ['key', 'id', 'last', 'first'].every((k) => typeof s[k] === 'string'))
+    const ok = typeof e.examId === 'string' && typeof e.saved === 'string' && typeof e.name === 'string' && typeof e.plan === 'string' && MODES.includes(e.mode)
+      && Array.isArray(e.students) && e.students.every((s) => s && ['key', 'id', 'last', 'first'].every((k) => typeof s[k] === 'string') && (s.seat === undefined || typeof s.seat === 'string'))
       && new Set(e.students.map((s) => s.key)).size === e.students.length;
     if (!ok) throw new Error('This exam file is damaged.');
     return e;
   }
 
-  return { digits, guessColumns, splitName, build, idsIn, byCode, fold, byCardText, createExam, readExam };
+  return { digits, guessColumns, splitName, build, idsIn, byCode, fold, byCardText, withKeys, createExam, readExam };
 })();
