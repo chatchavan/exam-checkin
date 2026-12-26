@@ -6,13 +6,17 @@
   const S = EC.scanner, video = $('video');
 
   let exam = null, meta = {}, events = [], people = new Map(), plan = null;
-  const ui = { tab: 'scan', scanMode: 'code', sort: 'last', filter: 'all', sheet: null, back: null, offline: {} };
+  const ui = { tab: 'scan', sort: 'last', filter: 'all', sheet: null, back: null, offline: {} };
 
   // ---------- Data ----------
   const fullName = (p) => `${p.first} ${p.last}`.trim();
   const listed = () => [...people.values()].filter((p) => !p.added || p.in);
   const seatUser = (seat, except) => [...people.values()].find((p) => p.in && p.seat === seat && p.key !== except);
-  const freeSpares = () => plan.spares.filter((s) => !seatUser(s));
+  // Seats for people without one: spare seats first, then seats drawn for nobody.
+  const freeSpares = () => {
+    const drawn = new Set([...people.values()].map((p) => p.assigned));
+    return [...plan.spares, ...plan.seats.filter((s) => !drawn.has(s))].filter((s) => !seatUser(s));
+  };
   const unexported = () => events.length - (meta.exported || 0);
   const refresh = () => { people = EC.checkins.people(exam, events); };
 
@@ -35,6 +39,8 @@
   async function setIn(p, isIn, seat = '', how = '') {
     const before = { in: p.in, seat: p.seat };
     await record({ key: p.key, in: isIn, seat, how });
+    // Ticked with slips: the chime comes with the slip that is scanned next.
+    if (isIn && meta.sound !== false && !(how === 'list' && exam.mode === 'slips')) EC.chime.play();
     showToast(`${fullName(p)} ${isIn ? 'checked in' : 'is no longer checked in'}${seat ? ' · ' + seat : ''}`, async () => {
       await record({ key: p.key, in: before.in, seat: before.seat, how: 'undo' });
     });
@@ -74,15 +80,15 @@
       <p>Open the exam file you prepared on the Mac. It stays on this phone.</p>
       <div class="row"><button class="btn ${inTab ? '' : 'primary'}" data-do="chooseFile">Open exam file</button></div>
       <p class="muted">${offlineText()}</p>
-      <p class="muted"><a href="desk.html">Prepare an exam or view results (Mac)</a> · <a href="scan-test.html">Scanner test</a></p>`;
+      <p class="muted"><a href="desk.html">Prepare an exam or view who is checked in (Mac)</a> · <a href="scan-test.html">Scanner test</a></p>`;
   }
   const offlineText = () => (ui.offline.ready ? 'Ready to work without internet.' : 'Preparing for use without internet. Stay online for a moment…');
 
   function renderScan() {
     const slip = ui.sheet?.type === 'slip';
-    $('hint').textContent = slip ? 'Seat slip' : ui.scanMode === 'code' ? 'Back of the card, or the app’s code' : 'Front of the card';
-    $('scanTools').innerHTML = `<div class="row">${seg('scanMode', ui.scanMode, [['code', 'Barcode or QR'], ['photo', 'Photo of card']])}</div>
-      ${ui.scanMode === 'photo' ? `<div class="row"><button class="btn primary" data-do="photo" ${reading ? 'disabled' : ''}>${reading ? 'Reading…' : 'Take photo'}</button></div>` : ''}`;
+    $('hint').textContent = slip ? 'Seat slip' : 'Barcode on the back of the card, or the app’s code';
+    $('scanTools').innerHTML = slip ? '' : `<div class="row"><button class="btn" data-do="photo" ${reading ? 'disabled' : ''}>${reading ? 'Reading…' : 'Read card text'}</button></div>
+      <p class="muted">If the barcode fails, hold the front of the card in the frame and tap this.</p>`;
   }
 
   function status(text, kind = '') {
@@ -114,6 +120,7 @@
       <div class="row"><button class="btn primary" data-do="export">Export check-ins</button></div>
       <p class="${n ? 'status warn' : 'muted'}">${n ? 'There are check-ins that are not exported yet.' : events.length ? `Everything is exported (${time(meta.exportedAt)}).` : 'No check-ins yet.'} Each one is saved on this phone at once.</p>
       ${cameras.length > 1 ? `<label class="field">Camera lens<select id="lens">${cameras.map((c) => `<option ${c.label === lensNow ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}</select></label>` : ''}
+      <label class="check"><input type="checkbox" id="sound" ${meta.sound === false ? '' : 'checked'}> Chime at each check-in, also when the iPhone is set to silent</label>
       <div class="row"><button class="btn" data-do="chooseFile">Open another exam file</button></div>
       <div class="row"><button class="btn danger" data-do="wipe">Delete exam data from this phone</button></div>
       <p class="muted">${offlineText()}</p>
@@ -128,7 +135,7 @@
   }
   // Seat needed on the spot: a spare one, for people without an assigned seat.
   const spareField = (p) => (exam.mode === 'assigned' && !p?.assigned
-    ? `<label class="field">Spare seat<select id="spare">${freeSpares().map((x) => `<option>${esc(x)}</option>`).join('')}<option value="">No seat</option></select></label>` : '');
+    ? `<label class="field">Free seat<select id="spare">${freeSpares().map((x) => `<option>${esc(x)}</option>`).join('')}<option value="">No seat</option></select></label>` : '');
 
   function renderSheet() {
     const sh = ui.sheet;
@@ -197,8 +204,7 @@
 
   async function loop() {
     if (!running) return;
-    const slip = ui.sheet?.type === 'slip';
-    if (wantsCamera() && !reading && video.videoWidth && (slip || ui.scanMode === 'code')) {
+    if (wantsCamera() && !reading && video.videoWidth) {
       try { for (const c of await S.readCodes(S.grab(video, $('frame'), canvas))) onRead(c.text); }
       catch (e) { status('Reading failed: ' + e.message, 'danger'); }
     }
@@ -264,7 +270,7 @@
     if (exam && !same && !confirm(`This deletes “${exam.name}” and its check-ins from this phone.${unexported() ? ' Some check-ins are NOT exported.' : ''} Continue?`)) return;
     if (same && events.length && !confirm(`Update “${next.name}”? The check-ins on this phone stay.`)) return;
     const keep = same && !!exam;
-    const m = keep ? meta : { logId: crypto.randomUUID(), phone: meta.phone || 'iPhone', lens: meta.lens };
+    const m = keep ? meta : { logId: crypto.randomUUID(), phone: meta.phone || 'iPhone', lens: meta.lens, sound: meta.sound };
     try { await EC.store.openExam(next, m, keep); } catch (e) { alert(`The exam could not be saved on this phone: ${e.message}`); return; }
     exam = next; meta = m; if (!keep) events = [];
     navigator.storage?.persist?.().catch(() => {});
@@ -352,6 +358,7 @@
     if (t.dataset.check !== undefined) { await tick(people.get(t.dataset.check), t.checked).catch(() => {}); render(); }
     else if (t.id === 'file') { const f = t.files[0]; t.value = ''; if (f) await openFile(f); }
     else if (t.id === 'phoneName') { meta = { ...meta, phone: t.value.trim() || 'iPhone' }; await EC.store.saveMeta(meta); render(); }
+    else if (t.id === 'sound') { meta = { ...meta, sound: t.checked }; await EC.store.saveMeta(meta); if (t.checked) EC.chime.play(); }
     else if (t.id === 'lens') { meta = { ...meta, lens: t.value }; lensNow = t.value; await EC.store.saveMeta(meta); }
   });
   $('q').addEventListener('input', renderList);

@@ -31,3 +31,6 @@ main { flex: 1; min-height: 0; overflow: auto; padding: 0 16px 80px; }
 #sheet .pick { display: block; width: 100%; text-align: left; margin: 8px 0; }
 #toast { position: absolute; left: 16px; right: 16px; bottom: calc(62px + env(safe-area-inset-bottom)); z-index: 1; padding: 8px 12px; border-radius: 6px; background: var(--text); color: #fff; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 #toast button { border: 0; background: none; color: #fff; font: inherit; font-weight: 600; text-decoration: underline; min-height: 40px; padding: 0 8px; }
+
+.check { display: flex; gap: 12px; align-items: center; min-height: 44px; margin: 10px 0; }
+.check input { width: 24px; height: 24px; flex: none; accent-color: var(--ok); }

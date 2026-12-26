@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Exam check-in: prepare and results</title>
+<title>Exam check-in: prepare and checked-in</title>
 <link rel="icon" href="icon-180.png">
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="desk.css">
@@ -24,7 +24,7 @@
         <section><h2>Seating</h2><div id="modes"></div></section>
         <section id="planBox"><h2>Floor plan</h2>
           <textarea class="plan" id="plan" spellcheck="false" autocapitalize="off" aria-label="Floor plan"></textarea>
-          <p class="muted">One line per row, front row first: the row’s name, a space, then its places. <span class="mono">o</span> seat, <span class="mono">s</span> spare, <span class="mono">x</span> not used, <span class="mono">_</span> aisle. An empty line leaves a gap.</p></section>
+          <p class="muted">One line per row, front row first: the row’s name, a space, then its places. <span class="mono">o</span> seat, <span class="mono">s</span> spare, <span class="mono">x</span> not used, <span class="mono">_</span> aisle. An empty line leaves a gap. <button class="btn link" id="usual" data-do="defaultPlan">Use the default plan</button></p></section>
         <section id="save"></section>
       </div>
       <div id="right"></div>

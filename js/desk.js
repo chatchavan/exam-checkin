@@ -4,10 +4,10 @@
   const { esc, fmtId, time, seg, by, matches, collator, download, fileName } = EC.ui;
   const R = EC.roster, P = EC.plan, C = EC.checkins;
   const $ = (id) => document.getElementById(id);
-  const EXAMPLE = 'A ooo_ooo\nB ooo_ooo\nC ooo_ooo\n\nD ooo_ooo\nE oxo_oxo\nF ss';
-  const PLAN_KEY = 'exam-checkin:last-plan'; // the room only, no student data
+  const DEFAULT_PLAN = [...'ABCDEFGH'].map((row) => `${row} oxoxoxoxox`).join('\n');
+  const PLAN_KEY = 'exam-checkin:last-plan-2'; // the room only, no student data
 
-  const remembered = () => { try { return localStorage.getItem(PLAN_KEY) || EXAMPLE; } catch { return EXAMPLE; } };
+  const remembered = () => { try { return localStorage.getItem(PLAN_KEY) || DEFAULT_PLAN; } catch { return DEFAULT_PLAN; } };
   const ui = { nav: 'prepare', selKey: '', selSeat: '', sort: ['last', 1] };
   const draft = { examId: '', mode: 'slips', planText: remembered(), rosterName: '', rows: null, cols: null, order: 'first-last', students: [], problems: [], dirty: false };
   let plan = P.parse(draft.planText);
@@ -38,7 +38,7 @@
   function renderRoster() {
     const box = $('rosterInfo');
     if (!draft.rows) {
-      box.innerHTML = draft.students.length ? `<p><b>${draft.students.length} students</b> from the exam file. Choose a CSV file to replace them.</p>` : '<p class="muted">Needs a student number and a name for each student, for example the columns registration and name.</p>';
+      box.innerHTML = draft.students.length ? `<p><b>${draft.students.length} students</b> from the exam file. Choose a CSV file to replace them.</p>` : '<p class="muted">Needs a student number and a name for each student, for example the columns registration, firstname and lastname.</p>';
       return;
     }
     const { cols, rows } = draft, width = Math.max(...rows.map((r) => r.length));
@@ -68,6 +68,7 @@
   function renderPlan() {
     const n = draft.students.length, free = plan.seats.length - n, problem = seatProblem();
     const blocked = !n ? 'Choose a roster first.' : !$('name').value.trim() ? 'Give the exam a name.' : problem;
+    $('usual').hidden = draft.planText.trim() === DEFAULT_PLAN;
     const planOk = draft.mode !== 'none' && !plan.errors.length && plan.seats.length;
     $('save').innerHTML = `<div class="row"><button class="btn primary" data-do="saveExam" ${blocked ? 'disabled' : ''}>Save exam file for the phones</button></div>
       ${blocked ? `<p class="muted">${blocked}</p>` : '<p class="muted">Send the same file to every phone, for example with AirDrop.</p>'}
@@ -189,6 +190,7 @@
       download(`${fileName(e.name)} - exam.json`, new Blob([JSON.stringify(e)], { type: 'application/json' }));
       draft.dirty = false;
     },
+    defaultPlan() { $('plan').value = DEFAULT_PLAN; planEdited(); },
     async picture() { download(`${fileName($('name').value || 'Exam')} - floor plan.png`, await EC.room.picture(plan)); },
     printSlips() { print(`<div class="slips">${[...plan.seats, ...plan.spares].map((s) => `<div class="slip"><b class="${s.length > 3 ? 'long' : ''}">${esc(s)}</b><div>${qr(P.slipText(s))}</div></div>`).join('')}</div>`); },
     printList() { print(`<h2>${esc($('name').value)}</h2><table><thead><tr><th>Last name</th><th>First name</th><th>Number</th><th>Seat</th></tr></thead><tbody>${[...draft.students].sort(by('last', 'first')).map((s) => `<tr><td>${esc(s.last)}</td><td>${esc(s.first)}</td><td>${esc(fmtId(s.id))}</td><td><b>${esc(s.seat)}</b></td></tr>`).join('')}</tbody></table>`); },
@@ -200,7 +202,7 @@
   };
 
   function show() {
-    $('nav').innerHTML = seg('nav', ui.nav, [['prepare', 'Prepare exam'], ['results', 'Results']]);
+    $('nav').innerHTML = seg('nav', ui.nav, [['prepare', 'Prepare exam'], ['results', 'Checked-in']]);
     $('prepare').hidden = ui.nav !== 'prepare'; $('results').hidden = ui.nav !== 'results';
   }
 
@@ -226,11 +228,12 @@
     }
   });
   document.addEventListener('submit', (e) => { e.preventDefault(); if (e.target.id === 'conflicts') decide(e.target); });
-  $('plan').addEventListener('input', () => {
+  function planEdited() {
     draft.planText = $('plan').value; plan = P.parse(draft.planText); draft.dirty = true;
     if (!plan.errors.length) try { localStorage.setItem(PLAN_KEY, draft.planText); } catch { /* only a convenience */ }
     drawIfNew(); renderPlan();
-  });
+  }
+  $('plan').addEventListener('input', planEdited);
   $('name').addEventListener('input', () => { draft.dirty = true; renderPlan(); });
   $('find').addEventListener('input', renderTable);
 
