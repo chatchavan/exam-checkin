@@ -23,7 +23,7 @@ You are giving the exam "Introduction to Baking". Twelve students are registered
 2. Type the name `Introduction to Baking`.
 3. Drag `1-roster.csv` into the box under **Roster**. It should say "12 students", and show Jörg Müller-Zürcher as the first one.
 4. Under **Seating**, leave **Shuffled slips** selected.
-5. Under **Floor plan**, delete what is there and type:
+5. Under **Floor plan**, delete what is in the large field and type:
    ```
    A oo_oo
    B oo_oo

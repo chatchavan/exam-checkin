@@ -9,11 +9,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { planList } from './plan-list.mjs';
 setTimeout(() => { console.log('TIMED OUT'); process.exit(2); }, 60000).unref();
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), out = path.join(root, 'sample');
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
-const srv = http.createServer((q, r) => { const p = path.join(root, q.url.split('?')[0].replace(/\/$/, '/index.html')); if (!fs.existsSync(p)) return r.writeHead(404).end(); r.writeHead(200, { 'content-type': types[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); });
+const srv = http.createServer((q, r) => { if (q.url.startsWith('/plans/index.json')) return r.end(planList(root)); const p = path.join(root, q.url.split('?')[0].replace(/\/$/, '/index.html')); if (!fs.existsSync(p)) return r.writeHead(404).end(); r.writeHead(200, { 'content-type': types[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); });
 await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
 const b = await chromium.launch({ executablePath: os.homedir() + '/Library/Caches/ms-playwright/chromium_headless_shell-1228/chrome-headless-shell-mac-arm64/chrome-headless-shell' });
 const p = await b.newPage({ viewport: { width: 1200, height: 820 }, deviceScaleFactor: 2, timezoneId: 'Europe/Zurich' });

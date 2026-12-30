@@ -23,8 +23,9 @@
         <section><h2>Roster</h2><div class="drop" data-drop="roster">Drop a CSV file here, or <button class="btn" data-do="openRoster">Choose file…</button></div><div id="rosterInfo"></div></section>
         <section><h2>Seating</h2><div id="modes"></div></section>
         <section id="planBox"><h2>Floor plan</h2>
+          <label class="field">Load a plan<select id="plans"></select></label><p class="muted" id="planNote"></p>
           <textarea class="plan" id="plan" spellcheck="false" autocapitalize="off" aria-label="Floor plan"></textarea>
-          <p class="muted">One line per row, front row first: the row’s name, a space, then its places. <span class="mono">o</span> seat, <span class="mono">s</span> spare, <span class="mono">x</span> not used, <span class="mono">_</span> aisle. An empty line leaves a gap. <button class="btn link" id="usual" data-do="defaultPlan">Use the default plan</button></p></section>
+          <p class="muted">One line per row, front row first: the row’s name, a space, then its places. <span class="mono">o</span> seat, <span class="mono">s</span> spare, <span class="mono">x</span> not used, <span class="mono">_</span> aisle. An empty line leaves a gap. Lines that start with <span class="mono">#</span> are notes.</p></section>
         <section id="save"></section>
       </div>
       <div id="right"></div>

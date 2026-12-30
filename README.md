@@ -43,7 +43,7 @@ You are still responsible for the files themselves. Check your university's rule
    - **No seats:** you only want to know who is there.
    - **Shuffled slips:** print the seat slips, cut them and shuffle them. Every student gets one at the door.
    - **Assigned beforehand:** the app draws a seat for every student. The phone shows it at check-in.
-4. Describe the room by typing one line for each row, starting at the front: `o` is a seat, `x` a seat that stays empty, `s` a spare seat, `_` an aisle. The picture next to it changes as you type. **Save empty plan as picture** gives you an image for your slides.
+4. Choose a room under **Load a plan**, or describe your own by typing one line for each row, starting at the front: `o` is a seat, `x` a seat that stays empty, `s` a spare seat, `_` an aisle. The picture next to it changes as you type. **Save empty plan as picture** gives you an image for your slides. **Save plan as text file** keeps your own plan for next time: open the file and copy its text into the floor plan field.
 5. Click **Save exam file for the phones** and send this file to every phone, for example with AirDrop.
 
 Something changed? Open the saved exam file again, change it, and save it. Check-ins that were already made still fit.
@@ -80,6 +80,6 @@ Swipe the app away and open it again, or tap **Check for updates** at the bottom
 This is a personal project, not an official service of any university.
 
 ## For developers
-Plain HTML and JavaScript without a build step. `CLAUDE.md` describes the structure and the tests. To run it on a Mac, double-click `Ω start_server - exam check-in.command`.
+Plain HTML and JavaScript without a build step. The rooms under **Load a plan** are text files in [`plans/`](plans/README.md). `CLAUDE.md` describes the structure and the tests. To run it on a Mac, double-click `Ω start_server - exam check-in.command`.
 
 License: [MIT](LICENSE). The bundled libraries keep their own licenses, see [vendor/README.md](vendor/README.md).

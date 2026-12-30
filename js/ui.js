@@ -27,7 +27,7 @@ EC.ui = (() => {
   }
 
   // ---------- App version and updates ----------
-  const VERSION = 4; // same number as in sw.js
+  const VERSION = 5; // same number as in sw.js
   const swState = { ready: false, update: null };
 
   // Registers the offline copy. `update` is set when a new version is waiting.

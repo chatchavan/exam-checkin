@@ -4,10 +4,9 @@
   const { esc, fmtId, time, seg, by, matches, collator, download, fileName } = EC.ui;
   const R = EC.roster, P = EC.plan, C = EC.checkins;
   const $ = (id) => document.getElementById(id);
-  const DEFAULT_PLAN = [...'ABCDEFGH'].map((row) => `${row} oxoxoxoxox`).join('\n');
   const PLAN_KEY = 'exam-checkin:last-plan-2'; // the room only, no student data
 
-  const remembered = () => { try { return localStorage.getItem(PLAN_KEY) || DEFAULT_PLAN; } catch { return DEFAULT_PLAN; } };
+  const remembered = () => { try { return localStorage.getItem(PLAN_KEY) || ''; } catch { return ''; } };
   const ui = { nav: 'prepare', selKey: '', selSeat: '', sort: ['last', 1] };
   const draft = { examId: '', mode: 'slips', planText: remembered(), rosterName: '', rows: null, cols: null, order: 'first-last', students: [], problems: [], dirty: false };
   let plan = P.parse(draft.planText);
@@ -68,18 +67,59 @@
   function renderPlan() {
     const n = draft.students.length, free = plan.seats.length - n, problem = seatProblem();
     const blocked = !n ? 'Choose a roster first.' : !$('name').value.trim() ? 'Give the exam a name.' : problem;
-    $('usual').hidden = draft.planText.trim() === DEFAULT_PLAN;
+    renderPlanList();
     const planOk = draft.mode !== 'none' && !plan.errors.length && plan.seats.length;
     $('save').innerHTML = `<div class="row"><button class="btn primary" data-do="saveExam" ${blocked ? 'disabled' : ''}>Save exam file for the phones</button></div>
       ${blocked ? `<p class="muted">${blocked}</p>` : '<p class="muted">Send the same file to every phone, for example with AirDrop.</p>'}
       <div class="row">${draft.mode === 'slips' ? `<button class="btn" data-do="printSlips" ${planOk ? '' : 'disabled'}>Print seat slips</button>` : ''}
       ${draft.mode === 'assigned' ? `<button class="btn" data-do="draw" ${planOk && n && free >= 0 ? '' : 'disabled'}>Draw seats again</button><button class="btn" data-do="printList" ${problem || !n ? 'disabled' : ''}>Print seat list</button>` : ''}
-      ${draft.mode !== 'none' ? `<button class="btn" data-do="picture" ${planOk ? '' : 'disabled'}>Save empty plan as picture</button>` : ''}</div>`;
+      ${draft.mode !== 'none' ? `<button class="btn" data-do="picture" ${planOk ? '' : 'disabled'}>Save empty plan as picture</button><button class="btn" data-do="savePlan" ${planOk ? '' : 'disabled'}>Save plan as text file</button>` : ''}</div>`;
     if (draft.mode === 'none') { $('right').innerHTML = '<section class="muted">This exam has no floor plan.</section>'; return; }
     const at = new Map(draft.mode === 'assigned' ? draft.students.filter((s) => s.seat).map((s) => [s.seat, { ...s, cls: 'expected' }]) : []);
     const warn = draft.mode === 'assigned' && problem || (n && free < 0);
     $('right').innerHTML = `<p class="status ${plan.errors.length ? 'danger' : warn ? 'warn' : ''}">${plan.errors.length ? plan.errors.map(esc).join('<br>')
       : `${plan.seats.length} seats and ${plan.spares.length} spare${n ? ` for ${n} students. ${free < 0 ? `${-free} seats are missing.` : `${free} stay free.`}` : '.'}${warn && free >= 0 ? ' ' + problem : ''}`}</p>${EC.room.html(plan, at)}`;
+  }
+
+  // ---------- Plans from the folder plans/ ----------
+  const PLANS_KEY = 'exam-checkin:plans'; // copy for use without internet
+  let plans = [], planNote = '', savedPlan = '';
+  const tidy = (text) => text.replace(/\r/g, '').split('\n').map((l) => l.trimEnd()).join('\n').trim();
+  const currentPlan = () => plans.find((p) => tidy(p.text) === tidy(draft.planText));
+
+  function renderPlanList() {
+    const now = currentPlan();
+    $('plans').innerHTML = `${now ? '' : `<option value="">${draft.planText.trim() ? 'Your own plan' : 'Choose…'}</option>`}${plans.map((p) => `<option ${p === now ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}`;
+    $('plans').disabled = !plans.length;
+    $('planNote').textContent = planNote;
+  }
+
+  async function loadPlans() {
+    // Not from the offline copy: plans change without a new app version.
+    const get = async (file) => { const r = await fetch(`plans/${file}`, { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); return r.text(); };
+    try {
+      let names;
+      const list = await get('index.json');
+      try { names = JSON.parse(list); } catch {
+        // Local preview without Jekyll: take the names from the server's folder page.
+        names = [...(await get('')).matchAll(/href="([^"/]+\.txt)"/g)].map((m) => decodeURIComponent(m[1]));
+      }
+      plans = await Promise.all(names.map(async (f) => ({ name: f.replace(/\.txt$/i, '').normalize('NFC'), text: (await get(encodeURIComponent(f))).replace(/^\uFEFF/, '') })));
+      plans.sort(by('name'));
+      try { localStorage.setItem(PLANS_KEY, JSON.stringify(plans)); } catch { /* only for offline use */ }
+    } catch {
+      try { plans = JSON.parse(localStorage.getItem(PLANS_KEY)) || []; } catch { plans = []; }
+      planNote = plans.length ? 'No connection: these are the plans from your last visit.' : 'The list of plans could not be loaded. You can type a plan below.';
+    }
+    // First visit: start with the first plan of the list.
+    if (!draft.planText.trim() && plans.length) { draft.planText = $('plan').value = plans[0].text.trimEnd(); plan = P.parse(draft.planText); drawIfNew(); }
+    renderPlan();
+  }
+
+  function choosePlan(name) {
+    const next = plans.find((p) => p.name === name), text = tidy(draft.planText);
+    if (next && (!text || currentPlan() || text === savedPlan || confirm('Your floor plan is not saved as a text file. Replace it?'))) { $('plan').value = next.text.trimEnd(); planEdited(); }
+    else renderPlanList();
   }
 
   async function openRoster(file) {
@@ -190,7 +230,12 @@
       download(`${fileName(e.name)} - exam.json`, new Blob([JSON.stringify(e)], { type: 'application/json' }));
       draft.dirty = false;
     },
-    defaultPlan() { $('plan').value = DEFAULT_PLAN; planEdited(); },
+    savePlan() {
+      const name = prompt('Name of the plan, for example the room:', currentPlan()?.name || '')?.trim();
+      if (!name) return;
+      download(`${fileName(name)}.txt`, new Blob([draft.planText.trimEnd() + '\n'], { type: 'text/plain' }));
+      savedPlan = tidy(draft.planText);
+    },
     async picture() { download(`${fileName($('name').value || 'Exam')} - floor plan.png`, await EC.room.picture(plan)); },
     printSlips() { print(`<div class="slips">${[...plan.seats, ...plan.spares].map((s) => `<div class="slip"><b class="${s.length > 3 ? 'long' : ''}">${esc(s)}</b><div>${qr(P.slipText(s))}</div></div>`).join('')}</div>`); },
     printList() { print(`<h2>${esc($('name').value)}</h2><table><thead><tr><th>Last name</th><th>First name</th><th>Number</th><th>Seat</th></tr></thead><tbody>${[...draft.students].sort(by('last', 'first')).map((s) => `<tr><td>${esc(s.last)}</td><td>${esc(s.first)}</td><td>${esc(fmtId(s.id))}</td><td><b>${esc(s.seat)}</b></td></tr>`).join('')}</tbody></table>`); },
@@ -219,6 +264,7 @@
   document.addEventListener('change', (e) => {
     const t = e.target;
     if (t.name === 'mode') { draft.mode = t.value; drawIfNew(); draft.dirty = true; renderPrepare(); }
+    else if (t.id === 'plans') choosePlan(t.value);
     else if (t.dataset.col) { draft.cols[t.dataset.col] = +t.value; rebuild(); drawIfNew(); renderPrepare(); }
     else if (t.id === 'hasHeader') { draft.cols.hasHeader = t.checked; rebuild(); renderPrepare(); }
     else if (t.id === 'order') { draft.order = t.value; rebuild(); renderPrepare(); }
@@ -251,7 +297,7 @@
   addEventListener('beforeunload', (e) => { if (draft.dirty && draft.students.length || ui.unsaved) e.preventDefault(); });
 
   $('plan').value = draft.planText;
-  show(); renderPrepare(); $('foot').innerHTML = EC.ui.versionLine();
+  show(); renderPrepare(); loadPlans(); $('foot').innerHTML = EC.ui.versionLine();
   // A new version reloads the page, so only while it is still empty.
   EC.ui.offline((o) => { if (!draft.dirty && !draft.students.length && !res) o.update?.(); });
 })();

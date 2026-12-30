@@ -2,6 +2,7 @@
 // Floor plan as text. One line per row, front of the room first:
 //   A ooo_ooo     label, then one character per place
 //   o seat   s spare seat   x seat that is not used   _ aisle   (empty line = gap)
+//   # note        ignored
 // Places are numbered from the left; unused ones keep their number, aisles do not.
 window.EC = window.EC || {};
 
@@ -10,8 +11,9 @@ EC.plan = (() => {
 
   function parse(text) {
     const rows = [], errors = [], labels = new Set();
-    text.replace(/\s+$/, '').split(/\r?\n/).forEach((line, i) => {
-      if (!line.trim()) { rows.push({ gap: true }); return; }
+    text.split(/\r?\n/).forEach((line, i) => {
+      if (/^\s*#/.test(line)) return;
+      if (!line.trim()) { if (rows.length) rows.push({ gap: true }); return; }
       const m = line.trim().match(/^([A-Za-z0-9]+)[\s:]+(.+)$/);
       if (!m) { errors.push(`Line ${i + 1}: write a row label, a space, then the seats.`); return; }
       const label = m[1].toUpperCase();
@@ -26,6 +28,7 @@ EC.plan = (() => {
       }
       rows.push({ label, cells });
     });
+    while (rows.at(-1)?.gap) rows.pop();
     const all = rows.flatMap((r) => r.cells || []);
     return {
       rows, errors,

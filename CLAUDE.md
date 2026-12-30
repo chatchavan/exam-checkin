@@ -12,6 +12,7 @@ Offline web app for checking students into an exam: iPhone for scanning, Mac for
 - `index.html` + `js/phone.js`: check-in. `desk.html` + `js/desk.js`: prepare, print, results. `index.html` sends a Mac to `desk.html`; `index.html?phone` prevents that.
 - Logic without DOM: `csv.js`, `roster.js` (import, matching, exam file), `plan.js` (floor plan text, drawing seats), `checkins.js` (log, result file, merging).
 - `store.js` (IndexedDB on the phone), `scanner.js` (camera, zxing, tesseract), `chime.js`, `room.js` (floor plan display), `ui.js`.
+- `plans/*.txt`: the rooms under "Load a plan", edited by the owner (`plans/README.md`). Jekyll fills `plans/index.json` at each push. `desk.js` always loads them from the network, so a changed plan needs no new `VERSION`; it keeps a copy in localStorage for offline use. Local servers without Jekyll: `desk.js` reads the folder page instead.
 - `sw.js`: **raise `VERSION` in `sw.js` and `js/ui.js` with every published change and list new files in `FILES`**, or phones keep the old version. `tests/version.test.mjs` checks both.
 - Storage and cache names start with `exam-checkin`: all chatw.ch pages share one origin.
 - The CSP allows no inline scripts and no other servers. Libraries are in `vendor/`, unmodified.

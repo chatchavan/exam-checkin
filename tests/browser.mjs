@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { planList } from './plan-list.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), site = path.join(here, '..');
 const out = process.argv[2] || fs.mkdtempSync(os.tmpdir() + '/checkin-');
@@ -17,6 +18,7 @@ setTimeout(() => { console.log('TIMED OUT'); process.exit(2); }, 100000).unref()
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.gz': 'application/gzip', '.json': 'application/json', '.png': 'image/png' };
 const srv = http.createServer((q, r) => {
   let p = path.join(site, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (p.endsWith('/')) p += 'index.html';
+  if (q.url.startsWith('/plans/index.json')) return r.writeHead(200, { 'content-type': 'application/json' }).end(planList(site));
   if (!p.startsWith(site) || !fs.existsSync(p)) return r.writeHead(404).end();
   r.writeHead(200, { 'content-type': types[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r);
 });
@@ -30,7 +32,7 @@ const wk = await webkit.launch({ executablePath: cache + 'webkit-2311/pw_run.sh'
 const problems = [];
 function watch(page, tag) {
   page.on('pageerror', (e) => problems.push(`${tag}: ${e.message}`));
-  page.on('console', (m) => m.type() === 'error' && !/Estimating resolution|Not enough|Invalid resolution/.test(m.text()) && problems.push(`${tag}: ${m.text()}`));
+  page.on('console', (m) => m.type() === 'error' && !problems.quiet && !/Estimating resolution|Not enough|Invalid resolution/.test(m.text()) && problems.push(`${tag}: ${m.text()}`));
   page.on('request', (q) => !q.url().startsWith(url) && !/^(data|blob):/.test(q.url()) && problems.push(`${tag} external: ${q.url()}`));
 }
 const step = (t) => console.log('ok', t);
@@ -74,7 +76,7 @@ fs.writeFileSync(roster, 'registration;name;id\n' + PEOPLE.map(([r, n]) => `${r}
 // ---------- Prepare ----------
 async function prepare(browser, tag, mode) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
-  const p = await ctx.newPage(); p.setDefaultTimeout(8000); watch(p, tag); p.on('dialog', (d) => d.accept());
+  const p = await ctx.newPage(); p.setDefaultTimeout(8000); watch(p, tag); p.on('dialog', (d) => { p.asked = d.message(); p.refuse ? d.dismiss() : d.accept(d.type() === 'prompt' ? 'Test room' : undefined); });
   await p.addInitScript(() => { window.print = () => { window.printed = true; }; });
   await p.goto(url + 'desk.html');
   p.pick = async (act, files) => { const [c] = await Promise.all([p.waitForEvent('filechooser'), p.click(`[data-do="${act}"]`)]); await c.setFiles(files); };
@@ -83,8 +85,14 @@ async function prepare(browser, tag, mode) {
   await p.pick('openRoster', roster);
   await p.waitForFunction(() => /10 students/.test(document.querySelector('#rosterInfo').textContent));
   assert.match(await p.innerText('#rosterInfo'), /last name “Müller-Zürcher”, first name “Jörg”, number 21-734-105/);
-  assert.equal(await p.inputValue('#plan'), [...'ABCDEFGH'].map((r) => r + ' oxoxoxoxox').join('\n')); assert.ok(await p.isHidden('#usual'));
-  await p.fill('#plan', 'A ooo_ooo\nB ooo_ooo\nC ooo_ooo\n\nD ooo_ooo\nE oxo_oxo\nF ss'); assert.ok(await p.isVisible('#usual'));
+  const room = [...'ABCDEFGH'].map((r) => r + ' oxoxoxoxox').join('\n'), chosen = () => p.locator('#plans option:checked').innerText();
+  assert.equal(await p.inputValue('#plan'), room); assert.equal(await chosen(), 'BIN-0-K.02');
+  await p.fill('#plan', '# my room\nA oo'); assert.equal(await chosen(), 'Your own plan');
+  p.refuse = true; await p.selectOption('#plans', 'BIN-0-K.02'); assert.match(p.asked, /Replace it/); assert.equal(await p.inputValue('#plan'), '# my room\nA oo'); assert.equal(await chosen(), 'Your own plan');
+  p.refuse = false; const txt = await p.save('savePlan'); assert.match(txt, /Test room\.txt$/); assert.equal(fs.readFileSync(txt, 'utf8'), '# my room\nA oo\n');
+  p.asked = ''; await p.selectOption('#plans', 'BIN-0-K.02'); assert.equal(p.asked, ''); assert.equal(await p.inputValue('#plan'), room);
+  await p.fill('#plan', room + '\nI oo'); await p.selectOption('#plans', 'BIN-0-K.02'); assert.match(p.asked, /Replace it/); assert.equal(await p.inputValue('#plan'), room);
+  await p.fill('#plan', 'A ooo_ooo\nB ooo_ooo\nC ooo_ooo\n\nD ooo_ooo\nE oxo_oxo\nF ss');
   await p.fill('#name', 'Demo exam'); await p.check(`input[name=mode][value=${mode}]`);
   p.exam = await p.save('saveExam');
   await p.screenshot({ path: `${out}/desk-${mode}.png`, fullPage: true });
@@ -107,6 +115,14 @@ await deskA.fill('#plan', 'A oo'); assert.ok(await deskA.isDisabled('[data-do="s
 await deskA.fill('#plan', 'A oooooooooooo'); assert.match(await deskA.innerText('.status'), /Draw the seats again/);
 await deskA.click('[data-do="draw"]'); assert.ok(await deskA.isEnabled('[data-do="saveExam"]'));
 step('assigned seats: drawn, stale seats noticed, drawn again');
+
+{ // Offline: the plans from the last visit, and the plan used last.
+  const p = await deskS.context().newPage(); watch(p, 'desk offline');
+  await p.goto(url + 'desk.html'); await p.waitForFunction(() => navigator.serviceWorker.controller && document.querySelectorAll('#plans option').length === 2);
+  assert.match(await p.inputValue('#plan'), /^A ooo_ooo/);
+  await p.context().setOffline(true); problems.quiet = true; await p.reload(); await p.waitForFunction(() => /No connection/.test(document.querySelector('#planNote').textContent));
+  assert.equal(await p.locator('#plans option').count(), 2); await p.context().setOffline(false); problems.quiet = false; await p.close(); step('plans: list, question before replacing, text file, offline');
+}
 
 // ---------- Phone with slips ----------
 const a = await phone(cr, 'phone A', deskS.exam, 'Door A');
