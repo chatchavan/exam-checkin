@@ -85,7 +85,7 @@ async function prepare(browser, tag, mode) {
   await p.pick('openRoster', roster);
   await p.waitForFunction(() => /10 students/.test(document.querySelector('#rosterInfo').textContent));
   assert.match(await p.innerText('#rosterInfo'), /last name “Müller-Zürcher”, first name “Jörg”, number 21-734-105/);
-  const room = [...'ABCDEFGH'].map((r) => r + ' oxoxoxoxox').join('\n'), chosen = () => p.locator('#plans option:checked').innerText();
+  const room = fs.readFileSync(path.join(site, 'plans/BIN-0-K.02.txt'), 'utf8').trimEnd(), chosen = () => p.locator('#plans option:checked').innerText();
   assert.equal(await p.inputValue('#plan'), room); assert.equal(await chosen(), 'BIN-0-K.02');
   await p.fill('#plan', '# my room\nA oo'); assert.equal(await chosen(), 'Your own plan');
   p.refuse = true; await p.selectOption('#plans', 'BIN-0-K.02'); assert.match(p.asked, /Replace it/); assert.equal(await p.inputValue('#plan'), '# my room\nA oo'); assert.equal(await chosen(), 'Your own plan');
